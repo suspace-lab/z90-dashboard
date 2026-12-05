@@ -1,103 +1,23 @@
 <!doctype html>
 <html lang="zh-CN">
   <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>352 Z90 Dashboard</title>
-    <link rel="stylesheet" href="/styles.css" />
+    <meta name="theme-color" content="#2563eb" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Z90" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" href="/icons/z90-icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/icons/z90-icon.svg" />
+    <script type="module" crossorigin src="/assets/index-DQjirlIo.js"></script>
+    <link rel="modulepreload" crossorigin href="/assets/vendor-C_qZVOA4.js">
+    <link rel="modulepreload" crossorigin href="/assets/echarts-DBpd8Oth.js">
+    <link rel="stylesheet" crossorigin href="/assets/index-CKWtKRKi.css">
   </head>
   <body>
-    <main class="shell">
-      <header class="topbar">
-        <div>
-          <h1>352 Z90</h1>
-          <p id="subtitle">等待数据</p>
-        </div>
-        <div class="statusline">
-          <span id="onlineDot" class="dot"></span>
-          <span id="onlineText">连接中</span>
-          <button id="refreshBtn" class="icon-btn" title="刷新">↻</button>
-        </div>
-      </header>
-
-      <section class="hero-band">
-        <div class="air-visual" aria-hidden="true">
-          <div class="air-column">
-            <span></span><span></span><span></span><span></span>
-          </div>
-          <div class="device">
-            <div class="device-screen">
-              <strong id="pm25Hero">--</strong>
-              <small>PM2.5</small>
-            </div>
-            <div class="device-vent"></div>
-          </div>
-        </div>
-        <div class="metrics-grid">
-          <div class="metric primary"><span>PM2.5</span><strong id="pm25">--</strong><small>µg/m³</small></div>
-          <div class="metric"><span>PM10</span><strong id="pm10">--</strong><small>µg/m³</small></div>
-          <div class="metric"><span>甲醛</span><strong id="hcho">--</strong><small>µg/m³</small></div>
-          <div class="metric"><span>TVOC</span><strong id="tvoc">--</strong><small>µg/m³</small></div>
-          <div class="metric"><span>温度</span><strong id="temperature">--</strong><small>°C</small></div>
-          <div class="metric"><span>湿度</span><strong id="humidity">--</strong><small>%</small></div>
-        </div>
-      </section>
-
-      <section class="control-band">
-        <div class="toolbar">
-          <button data-action="power_on">开机</button>
-          <button data-action="power_off">关机</button>
-          <button data-action="auto">自动</button>
-          <button data-action="manual">手动</button>
-          <label class="select-label">风量档位
-            <select id="windInput">
-              <option value="" selected disabled>读取中</option>
-              <option value="0">0档</option>
-              <option value="1">1档</option>
-              <option value="2">2档</option>
-              <option value="3">3档</option>
-              <option value="4">4档</option>
-              <option value="5">5档</option>
-              <option value="6">6档</option>
-            </select>
-          </label>
-          <button id="windBtn">设置档位</button>
-          <button data-action="screen_on">屏幕开</button>
-          <button data-action="screen_off">屏幕关</button>
-          <button data-action="uv_on">UV 开</button>
-          <button data-action="uv_off">UV 关</button>
-          <button data-action="pci_on">PCI 开</button>
-          <button data-action="pci_off">PCI 关</button>
-        </div>
-        <div id="controlStatus" class="control-status">未发送控制</div>
-      </section>
-
-      <section class="history-band">
-        <div class="section-head">
-          <h2>历史数据</h2>
-          <select id="metricSelect">
-            <option value="pm25">PM2.5</option>
-            <option value="pm10">PM10</option>
-            <option value="hcho">甲醛</option>
-            <option value="tvoc">TVOC</option>
-            <option value="temperature_humidity">温湿度</option>
-          </select>
-        </div>
-        <canvas id="historyChart" width="900" height="260"></canvas>
-      </section>
-
-      <section class="details-band">
-        <div class="detail-row"><span>工作模式</span><strong id="workMode">--</strong></div>
-        <div class="detail-row"><span>当前风量</span><strong id="windValue">--</strong></div>
-        <div class="detail-row"><span>风量档位</span><strong id="windSpeed">--</strong></div>
-        <div class="detail-row"><span>屏幕</span><strong id="screenState">--</strong></div>
-        <div class="detail-row"><span>UV</span><strong id="uvState">--</strong></div>
-        <div class="detail-row"><span>PCI</span><strong id="pciState">--</strong></div>
-        <div class="detail-row"><span>滤芯 1</span><strong id="filter1">--</strong></div>
-        <div class="detail-row"><span>滤芯 2</span><strong id="filter2">--</strong></div>
-        <div class="detail-row"><span>滤芯 3</span><strong id="filter3">--</strong></div>
-      </section>
-    </main>
-    <script src="/app.js?v=20260627-2"></script>
+    <div id="app"></div>
   </body>
 </html>

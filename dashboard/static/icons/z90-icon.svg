@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="96" fill="#2563eb"/>
+  <rect x="168" y="132" width="176" height="272" rx="34" fill="#f8fbff"/>
+  <rect x="204" y="174" width="104" height="72" rx="16" fill="#151c28"/>
+  <text x="256" y="224" fill="#eaf2ff" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif" font-size="44" font-weight="700" text-anchor="middle">Z</text>
+  <path d="M204 308h104M204 336h104M204 364h104" stroke="#64707f" stroke-width="18" stroke-linecap="round"/>
+  <path d="M178 96c28-28 64-42 108-42M226 92c22-16 47-24 76-24" stroke="#9bd8ff" stroke-width="18" stroke-linecap="round" opacity=".75"/>
+</svg>

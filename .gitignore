@@ -7,6 +7,7 @@ captures/
 logs/
 .venv-frida/
 tools-node/node_modules/
+dashboard/frontend/node_modules/
 __pycache__/
 *.pyc
 .pytest_cache/

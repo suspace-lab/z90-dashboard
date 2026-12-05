@@ -7,7 +7,8 @@
 当前实现包括：
 
 - Python CLI：登录、实时状态、历史数据和设备控制。
-- Web Dashboard：实时传感器、历史曲线和常用控制。
+- Web Dashboard：Vue 移动端适配、实时传感器、历史曲线和常用控制。
+- 共享 Z90 核心层：Dashboard 和后续 Home Assistant 集成都可以复用。
 - 自动会话链：352 登录、OpenAccount、Aliyun `iotToken` 获取与刷新。
 - Home Assistant Docker 实验环境。
 - APK/HTTPS 抓包辅助脚本和逆向记录。
@@ -19,6 +20,7 @@
 ├── compose.yaml
 ├── compose.host.yaml
 ├── dashboard/
+│   ├── frontend/
 │   ├── server.py
 │   └── static/
 ├── scripts/
@@ -37,7 +39,8 @@ Git。
 
 - macOS 或 Linux。
 - Python 3.10 或更高版本。
-- Dashboard 和 CLI 仅使用 Python 标准库。
+- Dashboard 运行时和 CLI 仅使用 Python 标准库。
+- 重新构建 Dashboard 前端需要 Node.js 和 npm。
 - Home Assistant 实验环境需要 Docker Desktop 或 Docker Engine。
 
 ## 配置账号
@@ -87,6 +90,18 @@ Dashboard，脚本会丢弃旧账号会话并使用新账号登录。
 
 ## Web Dashboard
 
+Dashboard 前端源码在 `dashboard/frontend/`，构建产物在 `dashboard/static/`。普通
+运行不需要启动 Vite 开发服务器。
+
+重新构建前端：
+
+```bash
+cd dashboard/frontend
+npm install
+npm run build
+cd ../..
+```
+
 启动：
 
 ```bash
@@ -104,12 +119,17 @@ http://127.0.0.1:8765
 - PM2.5、PM10、HCHO、TVOC、温度和湿度。
 - 当前风量、0 至 6 档风量档位和工作模式。
 - 滤芯、屏幕、UV 和 PCI 状态。
-- 小时历史曲线。
-- 开关机、自动/手动模式、档位、屏幕、UV 和 PCI 控制。
+- 24 小时和 7 天历史曲线。
+- 开关机、自动/睡眠/手动/风干模式、档位、屏幕、UV、PCI 和儿童锁控制。
+- 移动端底部导航：概览、历史、设备。
 
 352 历史接口会为尚未完成的当前时间段返回
 `{"type":"missing","value":0}`。Dashboard 会过滤这种缺失桶，但保留设备真实
 上报的零值。
+
+历史图表会按已确认的传感器显示下限设置 y 轴，避免低于检测能力的数值压缩有效波动。
+当前只对 HCHO 使用显示下限 `10`；PM2.5、PM10、TVOC 和温湿度不做下限处理。设备
+TSL 物模型中 PM2.5、PM10、HCHO 和 TVOC 的 `min` 都是 `0`，没有提供更细的公开检出限。
 
 使用其他端口：
 
@@ -117,7 +137,44 @@ http://127.0.0.1:8765
 Z90_DASHBOARD_PORT=9000 ./scripts/dashboard.sh
 ```
 
-页面控制会真实操作净化器。需要预览请求时使用 CLI 的 `--dry-run`。
+允许手机在同一局域网访问：
+
+```bash
+Z90_DASHBOARD_HOST=0.0.0.0 ./scripts/dashboard.sh
+```
+
+然后用手机打开 Mac 的局域网 IP 和端口，例如：
+
+```text
+http://192.168.50.x:8765
+```
+
+局域网模式没有登录认证，同一网络中的设备都可以读取数据并控制净化器，只建议在
+可信家庭网络内使用。页面控制会真实操作净化器。需要预览请求时使用 CLI 的
+`--dry-run`。
+
+手机浏览器减少地址栏/Tab 栏干扰：
+
+- iPhone Safari：打开 Dashboard，点分享按钮，选择“添加到主屏幕”，再从主屏幕图标打开。
+- Android Chrome：打开 Dashboard，菜单中选择“添加到主屏幕”或“安装应用”。
+
+项目已包含 `manifest.webmanifest` 和移动端安全区留白。局域网 HTTP 下，不同手机浏览器
+对 PWA/独立窗口支持不完全一致；如果浏览器仍显示系统栏，这是浏览器限制，不是
+Dashboard 页面错误。
+
+### Dashboard HTTP API
+
+Dashboard 服务保留轻量 HTTP API：
+
+```text
+GET  /api/state
+GET  /api/history?metric=pm25&range=24h
+GET  /api/history?metric=temperature_humidity&range=7d
+POST /api/control
+```
+
+`/api/history` 会返回前端友好的 `points` 和 `series`，同时保留
+`statistics` 作为兼容字段。
 
 ## Python CLI
 
@@ -168,8 +225,9 @@ Z90 `WorkMode` 物模型：
 | `4` | 手动 |
 | `5` | 风干 |
 
-`WindSpeed` 是 `0..6` 档；`WindValue` 是实时风量，单位 `m3/h`。设置档位时 CLI
-会同时切换到手动模式。
+Dashboard 日常控制只开放 `WindSpeed` `1..6` 档；`WindValue` 是实时风量，单位
+`m3/h`。设置档位时会同时切换到手动模式。底层物模型里可能出现 `0`，但它不是一个
+适合在日常控制界面暴露的风量档位。
 
 高级命令：
 
@@ -254,6 +312,23 @@ macOS 容器网络对广播和组播支持有限。
 
 迁移到 PVE 中的 Ubuntu VM 后，优先使用 `compose.host.yaml`。`down.sh` 不会删除
 `config/`。
+
+### Home Assistant 兼容方向
+
+当前 `config/custom_components/air_352_x83` 是 X83 本地 UDP 插件，不能代表 Z90
+云端控制链路。新版 Dashboard 不继续兼容这个插件实现。
+
+本项目把 Z90 读写能力集中到 `tools/z90_core.py`：
+
+- `read_state()`
+- `read_history(metric, range_name="24h")`
+- `set_properties(items)`
+- `control(action, payload=None)`
+- `cache_status()`
+
+后续若要接入 Home Assistant，优先新增独立的
+`custom_components/z90_352_cloud`，复用这套核心层，把 Z90 映射成 HA 的
+`fan`、`sensor`、`switch` 和 `light` 实体。
 
 ## 故障排查
 
